@@ -44,3 +44,7 @@
 ## Reprise — correction CI Chromium
 - HEAD initial 3c6b608e confirmé. Runs push #2 47828191421 et #3 47828220466 échoués. Logs job 146659957494 : ubuntu-latest est Ubuntu 26.04 non pris en charge par Playwright 1.51.1 ; installation Chromium échoue, test navigateur sauté. Correction 3e8d2ac6 : runner ubuntu-24.04. Aucun résultat navigateur certifié avant nouvelle CI. Aucun appareil physique testé.
 - Canal de contact Pierre Lévesque non confirmé dans les notes ; aucun endpoint de collecte ni adresse inventée. Droits locaux seulement. Rabais non confirmé, pop-up désactivée. Vercel non sollicité, aucune fusion, aucun déploiement, aucun courriel de clôture. 4/11.
+
+## Reprise — CI #4 verte et contrat Loi 25
+- Run 47829684661, job 146664990914 : success, logs PASS 1280x800, 320x640, 390x844 sur Chromium 134. Tests langue, persistance, dialogues, consentement/retrait, export/effacement, non-chevauchement des boutons testés et erreurs JS validés. Pas de téléphone physique ni production testés.
+- Commit e494b429b0189da548b326ff21f74e579c0b325a : docs/privacy-server-contract.md, contrat proposé PostgreSQL, identité/tenant, contrôle accès, audit, SMTP et tests ; aucun serveur implémenté ou activé, contact Pierre Lévesque non confirmé. Journal du 7 décembre relu : catégories BANDIDO, offre et livraison restent à confirmer ; concurrent direct non certifiable sans catégories. Analyse concurrentielle reste ouverte. Vercel non sollicité, aucun merge/déploiement, pop-up désactivée, aucun courriel de clôture. 4/11 jalons globaux, sous-jalon Chromium validé.
