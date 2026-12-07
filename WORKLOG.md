@@ -40,3 +40,7 @@
 ## Reprise — consentement et tests navigateur
 - Branche feat/independent-site-foundation : 1c99ad0a942855a11018ced264e01cb59d271ec9 ajoute consentement facultatif local (refus par défaut, accord et retrait), export et effacement des préférences, dialogues FR/EN/ES, réserve de place pour aide. Aucun service facultatif ni collecte serveur. Droits serveur et contact Pierre Lévesque non confirmés ; politique provisoire.
 - Workflow Chromium a989d759 et tests 649edaaf39cf6127e51f0749e5739e69bd567bb1 : desktop et viewports mobiles 320/390, langue, persistance, dialogues, consentement, export/effacement et non-recouvrement. Résultat CI non certifié à cette reprise ; aucun appareil physique testé. Rabais non confirmé dans notes consultées, inscription désactivée. Vercel et Claude laissés intacts sur ordre. Aucune fusion ni déploiement ni courriel de clôture. 4/11.
+
+## Reprise — correction CI Chromium
+- HEAD initial 3c6b608e confirmé. Runs push #2 47828191421 et #3 47828220466 échoués. Logs job 146659957494 : ubuntu-latest est Ubuntu 26.04 non pris en charge par Playwright 1.51.1 ; installation Chromium échoue, test navigateur sauté. Correction 3e8d2ac6 : runner ubuntu-24.04. Aucun résultat navigateur certifié avant nouvelle CI. Aucun appareil physique testé.
+- Canal de contact Pierre Lévesque non confirmé dans les notes ; aucun endpoint de collecte ni adresse inventée. Droits locaux seulement. Rabais non confirmé, pop-up désactivée. Vercel non sollicité, aucune fusion, aucun déploiement, aucun courriel de clôture. 4/11.
