@@ -16,7 +16,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node test/browser.cjs
-      - run: node --test test/privacy-registry.test.mjs
+      - run: node --test test/privacy-registry.test.mjs test/privacy-handler.test.mjs
   postgres:
     runs-on: ubuntu-24.04
     services:
