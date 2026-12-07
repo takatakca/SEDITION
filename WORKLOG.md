@@ -25,3 +25,7 @@
 - Notes GitHub et Drive relues. Vercel HTTP 403 persistant, nouveau lien de consentement transmis. Navigateur Claude inaccessible ; recherche BANDIDO dans Drive : six archives/journaux, plan intégral non confirmé.
 - Critères de réception : sélecteur FR/EN/ES permanent, défaut navigateur, choix mémorisé, traduction essentielle ; pop-up trilingue nouveau client avec offre réelle à confirmer, suppression après inscription ; aide en bas à droite sans masquer les actions, validation mobile ; politique bilingue Loi 25, Pierre Lévesque, consentement réel et droits fonctionnels. Pas de collecte avant autorisation et validation du plan.
 - Aucun déploiement, aucune modification des deux autres dépôts, aucun courriel de clôture. Jalons 4/11 inchangés.
+
+## Corroboration indépendante — 2026-12-07
+- GitHub fetch_commit par SHA complet d7a3a40ce8f025112ce58a4c6a71b12c51711f3d et par ref main : les deux retournent ce SHA. WORKLOG lu aux deux refs : blob 4035b1aa97d33407f6454abef76a6d6796a6d4c4. Entrée correspondante Drive relue. Divergence signalée avec a07985fc non reproduite par ce connecteur.
+- Vercel HTTP 403 persistant, nouveau consentement propriétaire transmis. Navigateur d'origine toujours requis. Aucun déploiement ni changement applicatif. 4/11, analyse concurrentielle et courriel de clôture non réalisés.
