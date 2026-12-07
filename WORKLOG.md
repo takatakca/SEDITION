@@ -20,3 +20,8 @@
 - Notes GitHub et Drive relues. Vercel GET projects avec teamId explicite : HTTP 403 persistant. Nouveau lien de consentement à usage unique transmis au propriétaire (10 min).
 - Nouvel essai navigateur : contexte d'origine requis, plan Claude intégral toujours inaccessible.
 - Aucun déploiement ni changement applicatif, aucun changement aux deux autres dépôts, aucune collecte ni courriel de clôture. Reprendre après consentement et récupération du plan.
+
+## Reprise — directives Matt du 6 décembre
+- Notes GitHub et Drive relues. Vercel HTTP 403 persistant, nouveau lien de consentement transmis. Navigateur Claude inaccessible ; recherche BANDIDO dans Drive : six archives/journaux, plan intégral non confirmé.
+- Critères de réception : sélecteur FR/EN/ES permanent, défaut navigateur, choix mémorisé, traduction essentielle ; pop-up trilingue nouveau client avec offre réelle à confirmer, suppression après inscription ; aide en bas à droite sans masquer les actions, validation mobile ; politique bilingue Loi 25, Pierre Lévesque, consentement réel et droits fonctionnels. Pas de collecte avant autorisation et validation du plan.
+- Aucun déploiement, aucune modification des deux autres dépôts, aucun courriel de clôture. Jalons 4/11 inchangés.
