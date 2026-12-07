@@ -10,3 +10,8 @@
 - Vercel : recherche des projets SEDITION refusée HTTP 403, équipe takatakcas-projects ; lien de consentement temporaire transmis au propriétaire. Hébergement définitif non confirmé, aucun déploiement.
 - Claude agence : navigateur d'origine requis, accès bloqué. Section 1 intégrale non récupérée. Aucun changement applicatif ni aux deux autres dépôts. Courriel de clôture non envoyé.
 - Reprendre après autorisation Vercel : inventaire des projets et domaines, cible isolée, déploiement et vérification publique ; récupérer plan intégral.
+
+## Nouvelle reprise — 2026-12-07
+- Notes GitHub et Drive relues, précédente entrée confirmée. Vercel GET projects avec teamId explicite : HTTP 403 persistant ; nouveau consentement temporaire transmis, approbation propriétaire nécessaire.
+- Recherche Drive exacte du plan Claude : journal 2026-12-07 retrouvé, confirme 17 pages FR/EN/ES, accueil BANDIDO, Loi 25 Pierre Lévesque, sections 2–3 après décisions catégories/offre/livraison. Texte intégral absent des extraits retrouvés.
+- Aucun déploiement, aucun changement applicatif ou aux autres dépôts, aucune collecte, aucun courriel de clôture. Reprendre après approbation Vercel et obtention du plan intégral.
