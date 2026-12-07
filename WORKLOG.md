@@ -15,3 +15,8 @@
 - Notes GitHub et Drive relues, précédente entrée confirmée. Vercel GET projects avec teamId explicite : HTTP 403 persistant ; nouveau consentement temporaire transmis, approbation propriétaire nécessaire.
 - Recherche Drive exacte du plan Claude : journal 2026-12-07 retrouvé, confirme 17 pages FR/EN/ES, accueil BANDIDO, Loi 25 Pierre Lévesque, sections 2–3 après décisions catégories/offre/livraison. Texte intégral absent des extraits retrouvés.
 - Aucun déploiement, aucun changement applicatif ou aux autres dépôts, aucune collecte, aucun courriel de clôture. Reprendre après approbation Vercel et obtention du plan intégral.
+
+## Reprise 06:47 EST — 2026-12-07
+- Notes GitHub et Drive relues. Vercel GET projects avec teamId explicite : HTTP 403 persistant. Nouveau lien de consentement à usage unique transmis au propriétaire (10 min).
+- Nouvel essai navigateur : contexte d'origine requis, plan Claude intégral toujours inaccessible.
+- Aucun déploiement ni changement applicatif, aucun changement aux deux autres dépôts, aucune collecte ni courriel de clôture. Reprendre après consentement et récupération du plan.
