@@ -29,3 +29,7 @@
 ## Corroboration indépendante — 2026-12-07
 - GitHub fetch_commit par SHA complet d7a3a40ce8f025112ce58a4c6a71b12c51711f3d et par ref main : les deux retournent ce SHA. WORKLOG lu aux deux refs : blob 4035b1aa97d33407f6454abef76a6d6796a6d4c4. Entrée correspondante Drive relue. Divergence signalée avec a07985fc non reproduite par ce connecteur.
 - Vercel HTTP 403 persistant, nouveau consentement propriétaire transmis. Navigateur d'origine toujours requis. Aucun déploiement ni changement applicatif. 4/11, analyse concurrentielle et courriel de clôture non réalisés.
+
+## Reprise — recherche alternative du plan
+- Notes GitHub et Drive relues. Vercel HTTP 403 persistant, consentement renouvelé. Connecteur Opera testé comme alternative : navigateur non connecté. Recherche dans conversations, fichiers et courriels : aucune copie intégrale du plan Claude retrouvée.
+- Directives Matt maintenues, offre réelle à confirmer. Aucun déploiement ni changement applicatif, aucun changement aux deux autres dépôts, aucun courriel de clôture. 4/11. Obtenir export Claude et approbation Vercel avant reprise.
