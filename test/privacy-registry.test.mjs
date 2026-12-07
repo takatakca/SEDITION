@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRegistry} from '../server/privacy-registry.mjs';
+const actor={verified:true,tenant:'tenant-a',subject:'person-a'};
+test('disabled and unverified requests never reach storage',async()=>{const db={query(){throw Error('unexpected query')}};await assert.rejects(createRegistry(db).submit(actor,'access'),/disabled/);await assert.rejects(createRegistry(db,{enabled:true}).submit({...actor,verified:false},'access'),/unauthorized/);await assert.rejects(createRegistry(db,{enabled:true}).submit(actor,'unknown'),/invalid_type/);});
+test('parameterized insert and owner scoped read',async()=>{const calls=[];const db={async query(sql,args){calls.push({sql,args});return {rows:sql.startsWith('INSERT')?[{id:args[0],kind:args[3]}]:[]}}};const r=createRegistry(db,{enabled:true,now:()=>new Date('2026-12-07T00:00:00Z')});const x=await r.submit(actor,'withdrawal');assert.equal(x.kind,'withdrawal');assert.deepEqual(calls[0].args.slice(1,4),['tenant-a','person-a','withdrawal']);assert.equal(calls[0].args[5].toISOString(),'2027-01-06T00:00:00.000Z');assert.equal(await r.get({...actor,tenant:'tenant-b'},x.id),null);assert.match(calls[1].sql,/tenant=\$2 AND subject=\$3/);assert.deepEqual(calls[1].args,[x.id,'tenant-b','person-a']);});
