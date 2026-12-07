@@ -7,7 +7,14 @@ const context=await browser.newContext({viewport,locale:'es-ES',acceptDownloads:
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.goto(pathToFileURL(require('node:path').resolve('public/index.html')).href);
 assert.equal(await page.locator('html').getAttribute('lang'),'es');
+assert.equal(await page.locator('#language').isVisible(),true);
+assert.equal(await page.locator('#panel').evaluate(e=>e.open),false);
+assert.equal(await page.evaluate(()=>localStorage.getItem('sedition.consent.v1')),null);
+assert.equal(await page.evaluate(()=>document.cookie),'');
+await page.click('#privacy');assert.match(await page.locator('#panelText').innerText(),/Pierre Lévesque/);await page.click('#close');
 await page.selectOption('#language','en');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'en');
+await page.click('#privacy');assert.match(await page.locator('#panelText').innerText(),/Privacy officer: Pierre Lévesque/);await page.click('#close');
+await page.evaluate(()=>localStorage.setItem('sedition.registered','true'));await page.reload();assert.equal(await page.locator('#panel').evaluate(e=>e.open),false);
 await page.selectOption('#language','fr');await page.click('#help');assert.equal(await page.locator('#panel').evaluate(e=>e.open),true);await page.click('#close');
 await page.click('#privacy');assert.match(await page.locator('#panelText').innerText(),/Pierre Lévesque/);await page.click('#close');
 await page.click('#cookies');await page.click('#accept');assert.equal(await page.evaluate(()=>localStorage.getItem('sedition.consent.v1')),'granted');await page.click('#reject');assert.equal(await page.evaluate(()=>localStorage.getItem('sedition.consent.v1')),'denied');await page.click('#close');
