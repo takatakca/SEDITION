@@ -5,6 +5,7 @@ const {pathToFileURL}=require('node:url');
 for(const viewport of [{width:1280,height:800},{width:320,height:640},{width:390,height:844}]){
 const context=await browser.newContext({viewport,locale:'es-ES',acceptDownloads:true});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await context.addInitScript(()=>{Object.defineProperty(navigator,'languages',{configurable:true,get:()=>['es-ES']});Object.defineProperty(navigator,'language',{configurable:true,get:()=> 'es-ES'});});
 await page.goto(pathToFileURL(require('node:path').resolve('public/index.html')).href);
 assert.equal(await page.locator('html').getAttribute('lang'),'es');
 assert.equal(await page.locator('#language').isVisible(),true);
