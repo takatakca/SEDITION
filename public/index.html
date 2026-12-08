@@ -15,7 +15,7 @@ Object.assign(messages.es,{cookies:'Cookies',cookiesText:'Las cookies opcionales
 const supported=x=>Object.hasOwn(messages,x);
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const browser=(navigator.languages||[navigator.language]).map(x=>String(x).toLowerCase().split('-')[0]).find(supported);
+const browser=[...(navigator.languages||[]),navigator.language].map(x=>String(x||'').toLowerCase().split('-')[0]).find(supported);
 let lang=supported(read('sedition.language'))?read('sedition.language'):browser||'fr';
 const select=document.getElementById('language'),panel=document.getElementById('panel');
 let active=null;
