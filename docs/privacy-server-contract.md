@@ -12,3 +12,11 @@ Responsable désigné : Pierre Lévesque. Canal de contact à confirmer ; aucune
 
 ## Tests d'acceptation à implémenter
 Refus sans identité, isolation inter-tenant et inter-utilisateur, CSRF, limitation, validation, audit, retrait, échéances, échec SMTP sans perte de dossier, absence de fuite et purge autorisée. Aucun de ces tests serveur n'est exécuté à ce stade.
+
+
+## Outbox technique — implémentation candidate, non activée
+La migration 003 ajoute retry_at, locked_until et last_error, une limite stricte de huit tentatives et un index partiel de disponibilité. Le worker server/privacy-outbox-worker.mjs réclame une ligne avec FOR UPDATE SKIP LOCKED, pose un bail, appelle un transport injecté avec un idempotency key opaque, puis marque envoyé ou planifie un backoff exponentiel borné. Les erreurs stockées sont des codes filtrés, jamais le texte libre de l'exception.
+
+Le worker reste désactivé par défaut et ne fournit aucun transport SMTP. Il n'est pas raccordé à un serveur HTTP, un scheduler ou un compte de courriel. La livraison SMTP réelle peut être « at least once » en cas de panne entre acceptation par le transport et écriture sent_at ; le transport choisi doit prendre en charge l'idempotence ou le risque de doublon doit être explicitement accepté. Aucun destinataire ni secret n'est défini ici. L'application de la migration en production et l'activation demeurent interdites avant validation de l'identité, du canal, du fournisseur, de la rétention et du plan d'exploitation.
+
+Tests d'intégration PostgreSQL ajoutés pour vérifier l'état désactivé, le bail concurrent, le succès, le retry borné, l'épuisement des tentatives et l'absence de stockage du message d'erreur libre. Ces tests doivent être certifiés par CI avant de considérer ce composant vérifié.
