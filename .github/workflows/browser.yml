@@ -35,6 +35,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --package-lock=false pg@8.16.3
-      - run: node --test test/privacy-postgres.test.mjs
+      - run: node --test test/privacy-postgres.test.mjs test/privacy-outbox-worker.test.mjs
         env:
           SEDITION_TEST_DATABASE_URL: postgresql://sedition_test:ci_only@127.0.0.1:5432/sedition_test
