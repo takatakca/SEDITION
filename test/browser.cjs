@@ -1,12 +1,20 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const {pathToFileURL}=require('node:url');
-(async()=>{const browser=await chromium.launch({headless:true});try{
+const http=require('node:http');
+const {readFile}=require('node:fs/promises');
+const {join}=require('node:path');
+(async()=>{
+const html=await readFile(join(__dirname,'../public/index.html'));
+const server=http.createServer((req,res)=>{res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end(html)});
+await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+const address=server.address();
+const browser=await chromium.launch({headless:true});
+try{
 for(const viewport of [{width:1280,height:800},{width:320,height:640},{width:390,height:844}]){
 const context=await browser.newContext({viewport,locale:'es-ES',acceptDownloads:true});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
 await context.addInitScript(()=>{Object.defineProperty(navigator,'languages',{configurable:true,get:()=>['es-ES']});Object.defineProperty(navigator,'language',{configurable:true,get:()=> 'es-ES'});});
-await page.goto(pathToFileURL(require('node:path').resolve('public/index.html')).href);
+await page.goto(`http://127.0.0.1:${address.port}/`);
 assert.equal(await page.locator('html').getAttribute('lang'),'es');
 assert.equal(await page.locator('#language').isVisible(),true);
 assert.equal(await page.locator('#panel').evaluate(e=>e.open),false);
@@ -23,4 +31,5 @@ await page.click('#rights');const download=page.waitForEvent('download');await p
 for(const id of ['privacy','cookies','rights']){await page.locator('#'+id).scrollIntoViewIfNeeded();const a=await page.locator('#'+id).boundingBox(),b=await page.locator('#help').boundingBox();assert.ok(a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y);}
 assert.deepEqual(errors,[]);await context.close();console.log('PASS',viewport);
 }
-}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+}finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
+})().catch(e=>{console.error(e);process.exitCode=1});
