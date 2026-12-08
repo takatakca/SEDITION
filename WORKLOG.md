@@ -178,3 +178,16 @@
 - Concurrent direct : reporté honnêtement; activité/catégorie BANDIDO, offre et territoire restent inconnus. Le plan Claude de 17 pages reste inaccessible; aucun concurrent arbitraire choisi.
 - État global maintenu 4/11 (36,4 %), NON TERMINÉ / NO-GO LIVE. Courriel TERMINÉ non envoyé.
 - Prochaine reprise : obtenir contrat maître inter-app et staging autorisé; confirmer canal officiel Pierre Lévesque, rétention/purge, fournisseur SMTP/destinataire et autorisation Vercel; seulement ensuite intégrer l'adaptateur Supabase, monter les routes en staging, ajouter rate-limit/CSRF réel, certifier isolation inter-tenant avec identité vérifiée, valider SMTP via transport de test, puis demander autorisation distincte avant migration/activation/merge/deploy.
+
+## Reprise 10:38 EST — CI #51 et accès Drive (8 décembre 2026)
+- Reprise depuis le WORKLOG GitHub de la branche feat/independent-site-foundation. Le contenu disponible a été récupéré via lecture paginée; blob avant ajout: 219568ed858b6864ca890a4059632215c786a94b. La lecture confirme les états et blocages consignés jusqu'à la reprise 08:00 EST.
+- CI #51, run GitHub Actions 48061518114: jobs postgres (147460513143) et browser (147460513783) tous deux completed/success. Le job PostgreSQL a exécuté test/privacy-postgres.test.mjs et test/privacy-outbox-worker.test.mjs; le job browser a exécuté test/browser.cjs puis test/privacy-registry.test.mjs et test/privacy-handler.test.mjs. Certification 2/2 corroborée par les jobs. Le SHA exact du head du run n'a pas été retourné par l'action de lecture des jobs dans cette vérification; ne pas attribuer la certification à un SHA précis sans métadonnées de run.
+- Mise à jour de WORKLOG sur cette branche seulement. Aucun merge, aucun déploiement, aucune migration/activation de production, aucun envoi ni collecte réelle.
+- Google Drive : instruction propriétaire de ne jamais reconnecter Google Drive respectée. Aucun accès de lecture/écriture préexistant utilisable n'a été disponible dans cette reprise; journal non lu et non modifié. Blocage explicite : synchronisation Drive impossible sans accès existant, aucune reconnexion tentée.
+- Auth : intégration TAKATAK réelle absente; voie canonique email-code ou Google, SMS désactivé. Aucun contrat fédération/staging vérifié.
+- Loi 25 : contrat proposé; endpoints HTTP non montés, adaptateur Auth, rate limit, canal officiel Pierre Lévesque, rétention/purge et validation juridique non vérifiés.
+- SMTP : fournisseur, destinataire approuvé, secret, scheduler et transport réel absents; worker demeure désactivé par défaut.
+- Vercel : nouvelle autorisation propriétaire nécessaire; aucun accès projet/domaine confirmé. Aucun ancien lien réutilisé.
+- BANDIDO : plan de 17 pages non obtenu; activité/catégories, offre de bienvenue et territoire de livraison restent à confirmer par Matt. Analyse concurrentielle directe non finalisée faute de secteur confirmé.
+- État global inchangé : 4/11 (36,4 %), NON TERMINÉ — NO-GO LIVE. Aucun courriel TERMINÉ.
+- Prochaine reprise : lire le reste du WORKLOG si pagination nécessaire; récupérer le SHA exact du run #51; reprendre seulement via accès GitHub. Drive demeure bloqué sans reconnexion (interdite). Obtenir les décisions/accès propriétaires pour Auth, Loi 25, SMTP, Vercel et BANDIDO avant activation ou LIVE.
