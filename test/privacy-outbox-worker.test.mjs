@@ -72,7 +72,7 @@ test('privacy outbox uses leases, bounded retries and opaque idempotency keys', 
 
     const exhaustedRequest = await registry.submit(actor, 'deletion');
     const exhaustedWorker = createPrivacyOutboxWorker({
-      pool, enabled: true, maxAttempts: 1, baseDelayMs: 1_000,
+      pool, enabled: true, now: () => new Date(Date.now() + 5_000), maxAttempts: 1, baseDelayMs: 1_000,
       send: async () => { const error = new Error('do not persist this text'); error.code = 'SMTP_TEMP'; throw error; },
     });
     assert.deepEqual(await exhaustedWorker.processOne(), { status: 'exhausted', attempts: 1 });
