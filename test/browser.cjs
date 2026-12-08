@@ -16,7 +16,7 @@ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors
 await page.goto(`http://127.0.0.1:${address.port}/`);
 assert.equal(await page.locator('html').getAttribute('lang'),'fr');
 assert.equal(await page.locator('#language').isVisible(),true);
-await page.selectOption('#language','es');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'es');
+await page.selectOption('#language','es');assert.equal(await page.evaluate(()=>localStorage.getItem('sedition.language')),'es');assert.equal(await page.locator('html').getAttribute('lang'),'es');await page.reload();assert.equal(await page.locator('html').getAttribute('lang'),'es');
 assert.equal(await page.locator('#panel').evaluate(e=>e.open),false);
 assert.equal(await page.evaluate(()=>localStorage.getItem('sedition.consent.v1')),null);
 assert.equal(await page.evaluate(()=>document.cookie),'');
