@@ -10,8 +10,11 @@ Responsable désigné : Pierre Lévesque. Canal de contact à confirmer ; aucune
 - Notification SMTP uniquement après validation du destinataire et de la configuration ; aucun envoi réel en test. Pas de données personnelles dans les notifications.
 - Activation interdite tant que canal, identité, stockage, rétention, sécurité et validation juridique ne sont pas confirmés.
 
-## Tests d'acceptation à implémenter
-Refus sans identité, isolation inter-tenant et inter-utilisateur, CSRF, limitation, validation, audit, retrait, échéances, échec SMTP sans perte de dossier, absence de fuite et purge autorisée. Aucun de ces tests serveur n'est exécuté à ce stade.
+## État des tests et limites
+- CI PostgreSQL réelle : migrations candidates 001/002/003, registre, isolation tenant/sujet, audit/outbox atomiques, échec/rollback, état worker désactivé, bail concurrent, succès, retry, épuisement des tentatives et filtrage des erreurs sont couverts.
+- Tests unitaires du handler : configuration/identité de confiance, refus par défaut, CSRF, champs forgés, refus avant stockage et lecture propriétaire sont couverts.
+- Non implémentés ou non certifiés : route HTTP réellement montée, adaptateur Supabase TAKATAK de production/staging, limitation de débit réelle, SMTP, scheduler, traitement humain, chiffrement/rétention/purge, canal officiel, tests de bout en bout et validation juridique.
+- La CI ne constitue pas une preuve de déploiement ni d'activation. Aucun endpoint public n'est exposé et aucun dossier légal ne peut être soumis par cette page.
 
 
 ## Outbox technique — implémentation candidate, non activée
