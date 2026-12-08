@@ -88,7 +88,7 @@ test('privacy outbox uses leases, bounded retries and opaque idempotency keys', 
     const gate = new Promise(resolve => { releaseSend = resolve; });
     let concurrentCalls = 0;
     const concurrentWorker = createPrivacyOutboxWorker({
-      pool, enabled: true,
+      pool, enabled: true, now: () => new Date(Date.now() + 5_000),
       send: async () => { concurrentCalls += 1; enteredSend(); await gate; },
     });
     const firstAttempt = concurrentWorker.processOne();
