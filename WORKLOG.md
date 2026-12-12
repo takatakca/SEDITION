@@ -280,3 +280,12 @@
 - État initial frais : aucune PR SEDITION; branche 71 commits devant / 3 derrière main; dernier run de code certifié #64 SUCCESS 3/3 (container/postgres/browser). Aucun courriel.
 - Objectif : fusion sûre, vérification fraîche domaine/Coolify/LIVE, déploiement/config/migration si une voie non secrète est disponible, preuves LIVE; ne pas écraser le legacy sans preuve de rattachement.
 — ChatGPT/Taktak
+
+
+## TARGET CORRECTION — 2026-12-12 — opérateur Taktak
+- Correction établie par recoupement Drive + `takatakca/seditionstyleca/docs/STATUS_HANDOFF.md`: le produit SEDITION MUSIC/BANDIDO réel est `takatakca/seditionstyleca`, publié par Lovable et adossé à Supabase `onwiuquzpagkdlaytaht`.
+- Ce dépôt privé `takatakca/SEDITION` est désormais classé **socle parallèle/support technique**. Il ne doit PAS être routé vers `seditionstyle.ca`, ni remplacer le dépôt Lovable, ni déclencher une migration Coolify du produit réel sans une décision explicite future.
+- La PR #1 de ce dépôt a bien été fusionnée auparavant pour préserver son travail technique, mais aucune action DNS/LIVE n'en découle.
+- Le journal actif de finalisation produit est l'issue `takatakca/seditionstyleca#1` + le handoff de ce dépôt public + le journal Drive.
+- Côté produit réel au moment de cette correction: CI et build verts; domaine `seditionstyle.ca` prouvé HTTP 200 sur accueil/musique/tour/confidentialité; finalisation backend/readiness en cours. Aucun courriel, RESET, achat, paiement ou secret exposé.
+— ChatGPT/Taktak
