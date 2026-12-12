@@ -9,31 +9,44 @@ jobs:
   inspect:
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 7
     env:
+      GH_TOKEN: ${{ github.token }}
       COOLIFY_URL: https://coolify.takatak.ca
       COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
       APP_UUID: kq6p95bql4p0gflpdncotasw
       VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+      SSH_HOST: ${{ secrets.CONTABO_SSH_HOST }}
+      SSH_PORT: ${{ secrets.CONTABO_SSH_PORT }}
+      SSH_USER: ${{ secrets.CONTABO_SSH_USER }}
+      SSH_KEY: ${{ secrets.CONTABO_SSH_KEY }}
+      SSH_KNOWN_HOSTS: ${{ secrets.CONTABO_SSH_KNOWN_HOSTS }}
     steps:
       - name: Verify current main SHA
         shell: bash
         run: |
           set -euo pipefail
-          current="$(git ls-remote https://github.com/takatakca/SEDITION.git refs/heads/main | awk '{print $1}')"
+          current="$(curl --fail --silent --show-error             -H "Authorization: Bearer $GH_TOKEN"             -H "Accept: application/vnd.github+json"             https://api.github.com/repos/takatakca/SEDITION/branches/main | jq -r '.commit.sha')"
           test -n "$current"
           test "$current" = "$VERIFIED_SHA"
           echo "Verified current main: ${VERIFIED_SHA:0:12}"
-      - name: Check Coolify token presence
+
+      - name: Inventory operator paths without exposing values
+        id: paths
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${COOLIFY_TOKEN:-}" ]; then
-            echo "::error::Missing COOLIFY_TOKEN secret for SEDITION."
-            exit 2
-          fi
-          echo "COOLIFY_TOKEN is configured (value not displayed)."
-      - name: Inspect Coolify health and SEDITION application
+          coolify=false
+          ssh=false
+          [ -n "${COOLIFY_TOKEN:-}" ] && coolify=true
+          if [ -n "${SSH_HOST:-}" ] && [ -n "${SSH_USER:-}" ] && [ -n "${SSH_KEY:-}" ] && [ -n "${SSH_KNOWN_HOSTS:-}" ]; then ssh=true; fi
+          echo "coolify=$coolify" >> "$GITHUB_OUTPUT"
+          echo "ssh=$ssh" >> "$GITHUB_OUTPUT"
+          echo "Coolify API credential configured: $coolify"
+          echo "Shared Contabo SSH path configured: $ssh"
+
+      - name: Inspect Coolify API
+        if: steps.paths.outputs.coolify == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -41,10 +54,30 @@ jobs:
           echo "Coolify health reachable."
           code="$(curl --silent --show-error -o /tmp/app.json -w '%{http_code}'             -H "Authorization: Bearer $COOLIFY_TOKEN"             "$COOLIFY_URL/api/v1/applications/$APP_UUID")"
           test "$code" = "200"
-          jq '{uuid,name,fqdn,git_repository,git_branch,git_commit_sha,build_pack,dockerfile_location,ports_exposes,health_check_enabled,health_check_path,health_check_port,status,updated_at,auto_deploy:.settings.is_auto_deploy_enabled,include_source_commit:.settings.include_source_commit_in_build}' /tmp/app.json
+          jq '{uuid,name,fqdn,git_repository,git_branch,git_commit_sha,build_pack,dockerfile_location,ports_exposes,health_check_enabled,health_check_path,health_check_port,status,updated_at}' /tmp/app.json
           env_code="$(curl --silent --show-error -o /tmp/envs.json -w '%{http_code}'             -H "Authorization: Bearer $COOLIFY_TOKEN"             "$COOLIFY_URL/api/v1/applications/$APP_UUID/envs")"
           test "$env_code" = "200"
           jq '[.[] | {key,is_runtime,is_buildtime,is_preview}]' /tmp/envs.json
           dep_code="$(curl --silent --show-error -o /tmp/deployments.json -w '%{http_code}'             -H "Authorization: Bearer $COOLIFY_TOKEN"             "$COOLIFY_URL/api/v1/deployments/applications/$APP_UUID")"
           test "$dep_code" = "200"
           jq '[.[0:5][]? | {deployment_uuid,status,commit,created_at,updated_at,is_api,is_webhook}]' /tmp/deployments.json
+
+      - name: Inspect VPS1 through shared SSH path
+        if: steps.paths.outputs.coolify != 'true' && steps.paths.outputs.ssh == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          port="${SSH_PORT:-22}"
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o StrictHostKeyChecking=yes -p "$port" "$SSH_USER@$SSH_HOST"             "set -eu; echo 'SSH_OK'; docker ps --format '{{.Names}}' | grep -F '$APP_UUID' || true; test -d /data/coolify/applications/$APP_UUID && echo 'APP_DIR_PRESENT' || true"
+
+      - name: Report unavoidable credential gate
+        if: steps.paths.outputs.coolify != 'true' && steps.paths.outputs.ssh != 'true'
+        shell: bash
+        run: |
+          echo "::error::No SEDITION Coolify API token and no shared Contabo SSH credential set are available to this repository."
+          exit 3
