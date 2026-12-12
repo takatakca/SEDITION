@@ -1,7 +1,7 @@
 name: Browser checks
 on:
   push:
-    branches: [feat/independent-site-foundation]
+    branches: [main, feat/independent-site-foundation]
     paths-ignore:
       - 'WORKLOG.md'
       - 'README.md'
