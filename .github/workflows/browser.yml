@@ -1,0 +1,64 @@
+name: Browser checks
+on:
+  push:
+    branches: [feat/independent-site-foundation]
+    paths-ignore:
+      - 'WORKLOG.md'
+      - 'README.md'
+      - 'docs/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node test/browser.cjs
+      - run: node --test test/privacy-registry.test.mjs test/privacy-handler.test.mjs test/server.test.mjs
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sedition_test
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: sedition_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U sedition_test -d sedition_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false pg@8.16.3
+      - run: node --test test/privacy-postgres.test.mjs test/privacy-outbox-worker.test.mjs
+        env:
+          SEDITION_TEST_DATABASE_URL: postgresql://sedition_test:ci_only@127.0.0.1:5432/sedition_test
+  container:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t sedition-ci .
+      - name: Smoke container and release proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name sedition-ci -e SOURCE_COMMIT="$GITHUB_SHA" -p 127.0.0.1:18080:8080 sedition-ci
+          trap 'docker rm -f sedition-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:18080/health/live >/tmp/live.json; then break; fi
+            sleep 1
+          done
+          grep -F '"status":"ok"' /tmp/live.json
+          curl -fsS http://127.0.0.1:18080/health/version | grep -F "\"release\":\"$GITHUB_SHA\""
+          code="$(curl -sS -o /tmp/ready.json -w '%{http_code}' http://127.0.0.1:18080/health/ready)"
+          test "$code" = "503"
+          grep -F '"database":"not_configured"' /tmp/ready.json
