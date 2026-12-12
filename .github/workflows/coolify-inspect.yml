@@ -1,0 +1,50 @@
+name: Coolify LIVE inspect
+on:
+  workflow_run:
+    workflows: ["Browser checks"]
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      COOLIFY_URL: https://coolify.takatak.ca
+      COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+      APP_UUID: kq6p95bql4p0gflpdncotasw
+      VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Verify current main SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          current="$(git ls-remote https://github.com/takatakca/SEDITION.git refs/heads/main | awk '{print $1}')"
+          test -n "$current"
+          test "$current" = "$VERIFIED_SHA"
+          echo "Verified current main: ${VERIFIED_SHA:0:12}"
+      - name: Check Coolify token presence
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${COOLIFY_TOKEN:-}" ]; then
+            echo "::error::Missing COOLIFY_TOKEN secret for SEDITION."
+            exit 2
+          fi
+          echo "COOLIFY_TOKEN is configured (value not displayed)."
+      - name: Inspect Coolify health and SEDITION application
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error "$COOLIFY_URL/api/health" >/tmp/health.json
+          echo "Coolify health reachable."
+          code="$(curl --silent --show-error -o /tmp/app.json -w '%{http_code}'             -H "Authorization: Bearer $COOLIFY_TOKEN"             "$COOLIFY_URL/api/v1/applications/$APP_UUID")"
+          test "$code" = "200"
+          jq '{uuid,name,fqdn,git_repository,git_branch,git_commit_sha,build_pack,dockerfile_location,ports_exposes,health_check_enabled,health_check_path,health_check_port,status,updated_at,auto_deploy:.settings.is_auto_deploy_enabled,include_source_commit:.settings.include_source_commit_in_build}' /tmp/app.json
+          env_code="$(curl --silent --show-error -o /tmp/envs.json -w '%{http_code}'             -H "Authorization: Bearer $COOLIFY_TOKEN"             "$COOLIFY_URL/api/v1/applications/$APP_UUID/envs")"
+          test "$env_code" = "200"
+          jq '[.[] | {key,is_runtime,is_buildtime,is_preview}]' /tmp/envs.json
+          dep_code="$(curl --silent --show-error -o /tmp/deployments.json -w '%{http_code}'             -H "Authorization: Bearer $COOLIFY_TOKEN"             "$COOLIFY_URL/api/v1/deployments/applications/$APP_UUID")"
+          test "$dep_code" = "200"
+          jq '[.[0:5][]? | {deployment_uuid,status,commit,created_at,updated_at,is_api,is_webhook}]' /tmp/deployments.json
