@@ -299,3 +299,10 @@
 - Production : aucune application Coolify ni base PostgreSQL dédiée au dépôt privé n'a été identifiée dans les outils de cette reprise; aucun domaine public n'est attribué à ce dépôt. Le readiness réel et le SHA LIVE de cette fondation sont donc NON VÉRIFIÉS. Ne pas utiliser `seditionstyle.ca` comme son endpoint.
 - Actions restantes propriétaire/opérateur : identifier ou créer la ressource Coolify dédiée et PostgreSQL; configurer `DATABASE_URL` et `SOURCE_COMMIT` dans le coffre sécurisé; confirmer explicitement tout domaine/routage avant modification; fournir le contrat d'identité inter-app TAKATAK/staging autorisé; confirmer le canal officiel Loi 25, la rétention/purge et la validation juridique; approuver fournisseur/configuration SMTP sandbox; confirmer catégories, offre et territoire BANDIDO. Aucun secret ne doit être demandé, lu ou copié dans le chat.
 - Aucun merge, déploiement, migration de production, changement DNS, achat, paiement, courriel, envoi externe, reset, déconnexion ou changement de compte effectué. État : NON TERMINÉ — NO-GO LIVE.
+
+
+## Blocage d'exécution CI — 2026-12-14
+- Run Actions #69 `49297169279` sur le commit de tests `07546b250b7d1e3c85398df592167138f7d9811d` : première tentative FAILURE sur container/browser/postgres; relance des jobs échoués acceptée par GitHub, puis tentative 2 également FAILURE sur les trois jobs.
+- Détail des jobs de la tentative 2 : `runner_id=0`, `runner_name=""`, `steps=[]` pour container, browser et postgres. Les logs des jobs sont indisponibles (BlobNotFound). La tentative 1 présentait également des étapes vides et aucun log.
+- Conclusion limitée : les jobs se sont arrêtés avant toute étape observable; aucun échec de test ou de compilation n'est établi. Le commit de tests reste NON CERTIFIÉ par CI. Blocage d'exécution/attribution de runner GitHub Actions, cause racine non exposée par les API disponibles. Ne pas déclarer les nouveaux tests PASS.
+- Aucun correctif applicatif supplémentaire justifié sans logs. Conserver la PR en brouillon jusqu'à un run disposant de runners et de résultats inspectables. Aucun merge ni déploiement.
