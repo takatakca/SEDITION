@@ -116,16 +116,26 @@ test('unsupported methods fail closed and privacy handlers stay unmounted',async
   assert.deepEqual(await health.json(),{error:'method_not_allowed'});
   assert.equal(health.headers.get('cache-control'),'no-store');
 
-  const privacy=await fetch(`${base}/privacy/requests`,{
-    method:'POST',
-    headers:{'content-type':'application/json'},
-    body:JSON.stringify({type:'access'}),
-  });
-  assert.equal(privacy.status,405);
-  assert.deepEqual(await privacy.json(),{error:'method_not_allowed'});
-  assert.equal(privacy.headers.get('cache-control'),'no-store');
+  for (const path of ['/privacy/requests', '/api/privacy/requests']) {
+    const privacy=await fetch(`${base}${path}`,{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({type:'access'}),
+    });
+    assert.equal(privacy.status,405,`POST ${path}`);
+    assert.equal(privacy.headers.get('cache-control'),'no-store');
+    assert.deepEqual(await privacy.json(),{error:'method_not_allowed'});
+  }
 
-  const privacyPage=await fetch(`${base}/privacy/requests`);
-  assert.equal(privacyPage.status,404);
-  assert.deepEqual(await privacyPage.json(),{error:'not_found'});
+  for (const path of ['/privacy/requests', '/api/privacy/requests', '/api/privacy/requests/fixture-id']) {
+    const get=await fetch(`${base}${path}`);
+    assert.equal(get.status,404,`GET ${path}`);
+    assert.equal(get.headers.get('cache-control'),'no-store');
+    assert.deepEqual(await get.json(),{error:'not_found'});
+
+    const head=await fetch(`${base}${path}`,{method:'HEAD'});
+    assert.equal(head.status,404,`HEAD ${path}`);
+    assert.equal(head.headers.get('cache-control'),'no-store');
+    assert.equal(await head.text(),'');
+  }
 });

@@ -1,5 +1,7 @@
 # SEDITION — suivi 2026-12-07
 
+- 2026-12-20 | Codex @ ChatGPT Work | feat/independent-site-foundation → PR #2 | Vérification locale | Les tests vérifient les chemins Loi 25 documentés, HTTP 405 pour POST et 404 sans cache pour GET et HEAD. | Attendre la CI et la cible autorisée de recette. — signé Codex / TAKATAK
+
 - README fd0a103e et page 126383df : initialisation effectuée. HTML relu intégralement, aucun script ni collecte, viewport responsive. Pas de validation navigateur ni LIVE.
 - Notes Drive enregistrées dans le journal 00 — JOURNAL — État en direct : https://docs.google.com/document/d/1INKCVRpKyGi7i91Fi4hOwoaP51lQiBb2rrsd7MLDk_A/edit
 - Journal du 7 décembre : Claude agence, Section 1 à 02:42:42 EST, 17 pages FR/EN/ES, accueil BANDIDO. Catégories, offre de bienvenue, portée livraison à confirmer. Texte intégral non obtenu : https://claude.ai/chat/80392b49-3170-428e-986a-04ce0b939af1
