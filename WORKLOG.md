@@ -306,3 +306,8 @@
 - Détail des jobs de la tentative 2 : `runner_id=0`, `runner_name=""`, `steps=[]` pour container, browser et postgres. Les logs des jobs sont indisponibles (BlobNotFound). La tentative 1 présentait également des étapes vides et aucun log.
 - Conclusion limitée : les jobs se sont arrêtés avant toute étape observable; aucun échec de test ou de compilation n'est établi. Le commit de tests reste NON CERTIFIÉ par CI. Blocage d'exécution/attribution de runner GitHub Actions, cause racine non exposée par les API disponibles. Ne pas déclarer les nouveaux tests PASS.
 - Aucun correctif applicatif supplémentaire justifié sans logs. Conserver la PR en brouillon jusqu'à un run disposant de runners et de résultats inspectables. Aucun merge ni déploiement.
+
+## Relève du 20 décembre 2026 — PR #2
+- Borner /health/ready à cinq secondes et conserver la disponibilité du serveur si une connexion PostgreSQL inactive échoue. En boucle locale, PostgreSQL 17.12 et pg 8.16.3 rendent 200 sur SELECT 1 en lecture seule. Un contrôle suspendu simulé rend 503 sans cache à 5 008 ms, avec /health/live à 200 puis rétablissement de readiness. Huit tests ciblés passent, dont le contrat HTTP 405 POST et 404 GET pour le chemin de confidentialité non monté.
+- Prochaine preuve : contrôler la CI du commit poussé. La PR reste en brouillon jusqu’à une CI inspectable et à une cible de production dédiée au socle privé, distincte du produit public Lovable.
+— Codex / TAKATAK

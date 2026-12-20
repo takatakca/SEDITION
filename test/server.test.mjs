@@ -67,6 +67,45 @@ test('readiness hides database failures and never returns exception details',asy
   assert.doesNotMatch(body,/password|do-not-expose/);
 });
 
+test('readiness times out a paused database check and can recover on the next request',{timeout:2000},async t=>{
+  let finishFirstCheck;
+  let signalFirstCheck;
+  const firstCheckStarted=new Promise(resolve=>{signalFirstCheck=resolve;});
+  const pendingCheck=new Promise(resolve=>{finishFirstCheck=resolve;});
+  let checks=0;
+  const server=createSeditionServer({
+    release:'safe-sha',
+    databaseUrl:'postgresql://configured',
+    readinessTimeoutMs:75,
+    checkDatabase:()=>{
+      checks++;
+      if(checks!==1)return true;
+      signalFirstCheck();
+      return pendingCheck;
+    },
+  });
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base=await listen(server);
+  const firstRequest=fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
+  firstRequest.catch(()=>{});
+  await firstCheckStarted;
+  const live=await fetch(`${base}/health/live`,{signal:AbortSignal.timeout(1000)});
+  assert.equal(live.status,200);
+  assert.deepEqual(await live.json(),{status:'ok'});
+
+  const timedOut=await firstRequest;
+  assert.equal(timedOut.status,503);
+  assert.equal(timedOut.headers.get('cache-control'),'no-store');
+  assert.equal(timedOut.headers.get('x-sedition-release'),'safe-sha');
+  assert.deepEqual(await timedOut.json(),{status:'not_ready',database:'unavailable'});
+
+  finishFirstCheck(true);
+  const recovered=await fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
+  assert.equal(recovered.status,200);
+  assert.deepEqual(await recovered.json(),{status:'ready',database:'ok'});
+  assert.equal(checks,2);
+});
+
 test('unsupported methods fail closed and privacy handlers stay unmounted',async t=>{
   const server=createSeditionServer({release:'safe-sha',databaseUrl:''});
   t.after(()=>new Promise(resolve=>server.close(resolve)));
@@ -82,7 +121,11 @@ test('unsupported methods fail closed and privacy handlers stay unmounted',async
     headers:{'content-type':'application/json'},
     body:JSON.stringify({type:'access'}),
   });
-  assert.equal(privacy.status,404);
-  assert.deepEqual(await privacy.json(),{error:'not_found'});
+  assert.equal(privacy.status,405);
+  assert.deepEqual(await privacy.json(),{error:'method_not_allowed'});
   assert.equal(privacy.headers.get('cache-control'),'no-store');
+
+  const privacyPage=await fetch(`${base}/privacy/requests`);
+  assert.equal(privacyPage.status,404);
+  assert.deepEqual(await privacyPage.json(),{error:'not_found'});
 });

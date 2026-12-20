@@ -23,11 +23,21 @@ function sendJson(res,status,body,release){
   res.end(JSON.stringify(body));
 }
 
-export function createSeditionServer({release=releaseFromEnv(),databaseUrl=process.env.DATABASE_URL,checkDatabase}={}){
+export function createSeditionServer({
+  release=releaseFromEnv(),databaseUrl=process.env.DATABASE_URL,checkDatabase,readinessTimeoutMs=5000,
+}={}){
   let poolPromise;
   const databaseCheck=checkDatabase||(async()=>{
     if(!databaseUrl)return false;
-    poolPromise??=import('pg').then(({Pool})=>new Pool({connectionString:databaseUrl,max:2,connectionTimeoutMillis:5000}));
+    poolPromise??=import('pg').then(({Pool})=>{
+      const pool=new Pool({
+        connectionString:databaseUrl,max:2,
+        connectionTimeoutMillis:readinessTimeoutMs,query_timeout:readinessTimeoutMs,
+      });
+      // pg removes a failed idle client so the next check can acquire another one.
+      pool.on('error',()=>{});
+      return pool;
+    });
     const pool=await poolPromise;
     await pool.query('SELECT 1');
     return true;
@@ -42,11 +52,17 @@ export function createSeditionServer({release=releaseFromEnv(),databaseUrl=proce
     if(pathname==='/health/live')return sendJson(res,200,{status:'ok'},release);
     if(pathname==='/health/version')return sendJson(res,200,{release:release||null},release);
     if(pathname==='/health/ready'){
+      let timer;
       try{
-        const ready=await databaseCheck();
+        const deadline=new Promise((_,reject)=>{
+          timer=setTimeout(()=>reject(new Error('readiness_timeout')),readinessTimeoutMs);
+        });
+        const ready=await Promise.race([databaseCheck(),deadline]);
         return sendJson(res,ready?200:503,{status:ready?'ready':'not_ready',database:ready?'ok':databaseUrl?'unavailable':'not_configured'},release);
       }catch{
         return sendJson(res,503,{status:'not_ready',database:'unavailable'},release);
+      }finally{
+        clearTimeout(timer);
       }
     }
     if(pathname==='/'||pathname==='/index.html'){

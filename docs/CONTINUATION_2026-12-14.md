@@ -1,5 +1,21 @@
 # SEDITION — continuation du socle privé — 2026-12-14
 
+## 20 décembre 2026 — Délai de disponibilité PostgreSQL, PR #2
+
+Le serveur borne maintenant à cinq secondes le contrôle HTTP de /health/ready, l’acquisition PostgreSQL et l’attente du résultat de la requête. Si le contrôle expire, le serveur rend le JSON not_ready avec HTTP 503 et Cache-Control: no-store. Une erreur sur une connexion PostgreSQL inactive laisse le processus disponible pour une nouvelle vérification. Le pilote écarte la connexion défaillante.
+
+**Preuves en boucle locale sur le blob serveur 069b072d4d3c8dccca2f4e3f33484d199c8a672e.**
+
+- Avec PostgreSQL 17.12 et pg 8.16.3, SELECT 1 a renvoyé HTTP 200 ready en 60 ms dans une session en lecture seule.
+- Le serveur HTTP avec un contrôle PostgreSQL suspendu simulé a rendu 503 en 5 008 ms et gardé /health/live à 200. Le GET de disponibilité suivant est revenu à 200 quand le contrôle a recommencé à répondre. Avant le correctif, la même régression atteignait le délai du client sans réponse HTTP.
+- Les huit tests ciblés du serveur, du registre et du handler passent. Le test des routes de confidentialité vérifie le contrat existant. Le POST est refusé par HTTP 405 et le GET anonyme du chemin non monté rend HTTP 404.
+
+Le brouillon #2 reste soumis à une CI exécutable et à la preuve d’une cible dédiée à ce socle privé. Le domaine SEDITION MUSIC/BANDIDO relève du produit Lovable distinct. Les vérifications ont porté sur des processus et données de recette en boucle locale.
+
+— Codex / TAKATAK, 20 décembre 2026.
+
+## Archive de la reprise du 14 décembre
+
 **État : NON TERMINÉ — NO-GO LIVE.** Cette note concerne exclusivement le dépôt privé `takatakca/SEDITION`, socle parallèle de support technique.
 
 ## Frontière produit / dépôt
