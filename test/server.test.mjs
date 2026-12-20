@@ -67,6 +67,47 @@ test('readiness hides database failures and never returns exception details',asy
   assert.doesNotMatch(body,/password|do-not-expose/);
 });
 
+test('concurrent readiness observers share one pending database check',{timeout:2000},async t=>{
+  let finishCheck;
+  let currentCheck=new Promise(resolve=>{finishCheck=resolve;});
+  let checks=0;
+  const server=createSeditionServer({
+    release:'safe-sha',
+    databaseUrl:'postgresql://configured',
+    checkDatabase:()=>{
+      checks++;
+      return currentCheck;
+    },
+  });
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base=await listen(server);
+
+  let requests=0;
+  const bothRequests=new Promise(resolve=>{
+    server.on('request',()=>{
+      if(++requests===2)resolve();
+    });
+  });
+  const observations=Promise.all([
+    fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)}),
+    fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)}),
+  ]);
+  await bothRequests;
+  finishCheck(true);
+  const [first,second]=await observations;
+  assert.equal(first.status,200);
+  assert.equal(second.status,200);
+  assert.deepEqual(await first.json(),{status:'ready',database:'ok'});
+  assert.deepEqual(await second.json(),{status:'ready',database:'ok'});
+  assert.equal(checks,1);
+
+  currentCheck=Promise.resolve(false);
+  const next=await fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
+  assert.equal(next.status,503);
+  assert.deepEqual(await next.json(),{status:'not_ready',database:'unavailable'});
+  assert.equal(checks,2);
+});
+
 test('readiness times out a paused database check and can recover on the next request',{timeout:2000},async t=>{
   let finishFirstCheck;
   let signalFirstCheck;

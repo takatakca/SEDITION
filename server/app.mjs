@@ -27,6 +27,7 @@ export function createSeditionServer({
   release=releaseFromEnv(),databaseUrl=process.env.DATABASE_URL,checkDatabase,readinessTimeoutMs=5000,
 }={}){
   let poolPromise;
+  let readinessCheck;
   const databaseCheck=checkDatabase||(async()=>{
     if(!databaseUrl)return false;
     poolPromise??=import('pg').then(({Pool})=>{
@@ -43,6 +44,19 @@ export function createSeditionServer({
     return true;
   });
 
+  function checkReadiness(){
+    if(readinessCheck)return readinessCheck;
+    let timer;
+    const deadline=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('readiness_timeout')),readinessTimeoutMs);
+    });
+    readinessCheck=Promise.race([Promise.resolve().then(databaseCheck),deadline]).finally(()=>{
+      clearTimeout(timer);
+      readinessCheck=undefined;
+    });
+    return readinessCheck;
+  }
+
   return createHttpServer(async(req,res)=>{
     const method=req.method||'GET';
     const pathname=new URL(req.url||'/','http://127.0.0.1').pathname;
@@ -52,17 +66,11 @@ export function createSeditionServer({
     if(pathname==='/health/live')return sendJson(res,200,{status:'ok'},release);
     if(pathname==='/health/version')return sendJson(res,200,{release:release||null},release);
     if(pathname==='/health/ready'){
-      let timer;
       try{
-        const deadline=new Promise((_,reject)=>{
-          timer=setTimeout(()=>reject(new Error('readiness_timeout')),readinessTimeoutMs);
-        });
-        const ready=await Promise.race([databaseCheck(),deadline]);
+        const ready=await checkReadiness();
         return sendJson(res,ready?200:503,{status:ready?'ready':'not_ready',database:ready?'ok':databaseUrl?'unavailable':'not_configured'},release);
       }catch{
         return sendJson(res,503,{status:'not_ready',database:'unavailable'},release);
-      }finally{
-        clearTimeout(timer);
       }
     }
     if(pathname==='/'||pathname==='/index.html'){
