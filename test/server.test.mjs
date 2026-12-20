@@ -180,3 +180,20 @@ test('unsupported methods fail closed and privacy handlers stay unmounted',async
     assert.equal(await head.text(),'');
   }
 });
+
+test('readiness requires explicit confirmation from the database probe',async t=>{
+  let result='false';
+  const server=createSeditionServer({
+    databaseUrl:'postgresql://configured',checkDatabase:async()=>result,
+  });
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base=await listen(server);
+  for(const value of ['false',{ready:false},1]){
+    result=value;
+    const response=await fetch(`${base}/health/ready`);
+    assert.equal(response.status,503);
+    assert.deepEqual(await response.json(),{status:'not_ready',database:'unavailable'});
+  }
+  result=true;
+  assert.equal((await fetch(`${base}/health/ready`)).status,200);
+});

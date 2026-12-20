@@ -67,7 +67,7 @@ export function createSeditionServer({
     if(pathname==='/health/version')return sendJson(res,200,{release:release||null},release);
     if(pathname==='/health/ready'){
       try{
-        const ready=await checkReadiness();
+        const ready=(await checkReadiness())===true;
         return sendJson(res,ready?200:503,{status:ready?'ready':'not_ready',database:ready?'ok':databaseUrl?'unavailable':'not_configured'},release);
       }catch{
         return sendJson(res,503,{status:'not_ready',database:'unavailable'},release);

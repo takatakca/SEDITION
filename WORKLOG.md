@@ -1,5 +1,7 @@
 # SEDITION — suivi 2026-12-07
 
+- 20 décembre 2026 · signé Codex · #2 · Le contrôle injecté de disponibilité renvoyait HTTP 200 avec la chaîne « false ». Seul le booléen true confirme désormais la disponibilité. Régression reproduite puis 7/7 tests serveur en boucle locale. Aucun changement des routes de confidentialité, aucune preuve de production. Attendre la CI exacte et la cible de recette.
+
 - 2026-12-20 | Codex @ ChatGPT Work | feat/independent-site-foundation → PR #2 | Vérification locale | Les tests vérifient les chemins Loi 25 documentés, HTTP 405 pour POST et 404 sans cache pour GET et HEAD. | Attendre la CI et la cible autorisée de recette. — signé Codex / TAKATAK
 
 - README fd0a103e et page 126383df : initialisation effectuée. HTML relu intégralement, aucun script ni collecte, viewport responsive. Pas de validation navigateur ni LIVE.
