@@ -1,4 +1,5 @@
 # SEDITION — suivi 2026-12-07
+2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de concurrence outbox (8 workers, 10 demandes, envoi exactement une fois); suite 18/18 x3 | CI Docker + budget Actions
 2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de fuzz du gestionnaire de confidentialité (5 tests, 0 défaut); suite 12/12 x3 avec base jetable | CI Docker + budget Actions
 
 - 20 décembre 2026 · signé Codex · #2 · Le contrôle injecté de disponibilité renvoyait HTTP 200 avec la chaîne « false ». Seul le booléen true confirme désormais la disponibilité. Régression reproduite puis 7/7 tests serveur en boucle locale. Aucun changement des routes de confidentialité, aucune preuve de production. Attendre la CI exacte et la cible de recette.
