@@ -1,4 +1,5 @@
 # SEDITION — suivi 2026-12-07
+2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test isolation tenant/sujet + ids hostiles du registre; suite 19/19 x2 | CI Docker + budget Actions
 2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de concurrence outbox (8 workers, 10 demandes, envoi exactement une fois); suite 18/18 x3 | CI Docker + budget Actions
 2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de fuzz du gestionnaire de confidentialité (5 tests, 0 défaut); suite 12/12 x3 avec base jetable | CI Docker + budget Actions
 
