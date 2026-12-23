@@ -1,4 +1,11 @@
 # SEDITION — suivi 2026-12-07
+2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test isolation tenant/sujet + ids hostiles du registre; suite 19/19 x2 | CI Docker + budget Actions
+2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de concurrence outbox (8 workers, 10 demandes, envoi exactement une fois); suite 18/18 x3 | CI Docker + budget Actions
+2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de fuzz du gestionnaire de confidentialité (5 tests, 0 défaut); suite 12/12 x3 avec base jetable | CI Docker + budget Actions
+
+- 20 décembre 2026 · signé Codex · #2 · Le contrôle injecté de disponibilité renvoyait HTTP 200 avec la chaîne « false ». Seul le booléen true confirme désormais la disponibilité. Régression reproduite puis 7/7 tests serveur en boucle locale. Aucun changement des routes de confidentialité, aucune preuve de production. Attendre la CI exacte et la cible de recette.
+
+- 2026-12-20 | Codex @ ChatGPT Work | feat/independent-site-foundation → PR #2 | Vérification locale | Les tests vérifient les chemins Loi 25 documentés, HTTP 405 pour POST et 404 sans cache pour GET et HEAD. | Attendre la CI et la cible autorisée de recette. — signé Codex / TAKATAK
 
 - README fd0a103e et page 126383df : initialisation effectuée. HTML relu intégralement, aucun script ni collecte, viewport responsive. Pas de validation navigateur ni LIVE.
 - Notes Drive enregistrées dans le journal 00 — JOURNAL — État en direct : https://docs.google.com/document/d/1INKCVRpKyGi7i91Fi4hOwoaP51lQiBb2rrsd7MLDk_A/edit
@@ -289,3 +296,25 @@
 - Le journal actif de finalisation produit est l'issue `takatakca/seditionstyleca#1` + le handoff de ce dépôt public + le journal Drive.
 - Côté produit réel au moment de cette correction: CI et build verts; domaine `seditionstyle.ca` prouvé HTTP 200 sur accueil/musique/tour/confidentialité; finalisation backend/readiness en cours. Aucun courriel, RESET, achat, paiement ou secret exposé.
 — ChatGPT/Taktak
+
+
+## Succession indépendante — 2026-12-14 — socle privé SEDITION
+- Périmètre confirmé : ce dépôt privé `takatakca/SEDITION` est le socle parallèle/support technique Node 22 + Coolify/PostgreSQL. Le produit public SEDITION MUSIC/BANDIDO reste dans `takatakca/seditionstyleca` avec Lovable/Supabase à `https://seditionstyle.ca`. Ne pas router ce dépôt privé vers ce domaine, remplacer le dépôt Lovable, ni déclencher une migration Coolify du produit sans décision explicite du propriétaire.
+- État GitHub relu : main = `f44ecd2a76a0b3fa8ddc938cbcb3bc46f0a89201`; PR #1 est fermée et fusionnée (merge `bc47d79af04834ecf0a90902521e1bb3be39be76`); aucune PR ouverte et aucune issue ouverte dans ce dépôt au contrôle. Branch `feat/independent-site-foundation` était 5 commits derrière main, sans avance propre; fast-forward non forcé vers main vérifié (main et branche identiques à `f44ecd2a` avant ce travail).
+- CI main : run #65 `49012564876` completed/success, trois jobs SUCCESS (container, browser, postgres). Le job container a construit l'image et vérifié liveness, SHA et readiness fermée sans DB; le job browser a exécuté Chromium et les tests serveur/registre/handler; le job postgres a exécuté les tests d'intégration PostgreSQL 16. Ce résultat ne prouve aucun déploiement de production.
+- Durcissement de tests autonome : commit `07546b250b7d1e3c85398df592167138f7d9811d` sur la branche ajoute deux tests serveur : (1) readiness reste 503 en cas d'exception DB, réponse no-store/nosniff et aucun détail d'exception; (2) POST health retourne 405 et POST privacy reste 404, no-store. Relecture après écriture confirmée (blob `35f98dd310cf8d5928408e08f76f37c20c245917`). L'exécution Actions propre à ce nouveau commit n'était pas encore visible au moment de cette note; ne pas la déclarer réussie avant lecture du run.
+- Production : aucune application Coolify ni base PostgreSQL dédiée au dépôt privé n'a été identifiée dans les outils de cette reprise; aucun domaine public n'est attribué à ce dépôt. Le readiness réel et le SHA LIVE de cette fondation sont donc NON VÉRIFIÉS. Ne pas utiliser `seditionstyle.ca` comme son endpoint.
+- Actions restantes propriétaire/opérateur : identifier ou créer la ressource Coolify dédiée et PostgreSQL; configurer `DATABASE_URL` et `SOURCE_COMMIT` dans le coffre sécurisé; confirmer explicitement tout domaine/routage avant modification; fournir le contrat d'identité inter-app TAKATAK/staging autorisé; confirmer le canal officiel Loi 25, la rétention/purge et la validation juridique; approuver fournisseur/configuration SMTP sandbox; confirmer catégories, offre et territoire BANDIDO. Aucun secret ne doit être demandé, lu ou copié dans le chat.
+- Aucun merge, déploiement, migration de production, changement DNS, achat, paiement, courriel, envoi externe, reset, déconnexion ou changement de compte effectué. État : NON TERMINÉ — NO-GO LIVE.
+
+
+## Blocage d'exécution CI — 2026-12-14
+- Run Actions #69 `49297169279` sur le commit de tests `07546b250b7d1e3c85398df592167138f7d9811d` : première tentative FAILURE sur container/browser/postgres; relance des jobs échoués acceptée par GitHub, puis tentative 2 également FAILURE sur les trois jobs.
+- Détail des jobs de la tentative 2 : `runner_id=0`, `runner_name=""`, `steps=[]` pour container, browser et postgres. Les logs des jobs sont indisponibles (BlobNotFound). La tentative 1 présentait également des étapes vides et aucun log.
+- Conclusion limitée : les jobs se sont arrêtés avant toute étape observable; aucun échec de test ou de compilation n'est établi. Le commit de tests reste NON CERTIFIÉ par CI. Blocage d'exécution/attribution de runner GitHub Actions, cause racine non exposée par les API disponibles. Ne pas déclarer les nouveaux tests PASS.
+- Aucun correctif applicatif supplémentaire justifié sans logs. Conserver la PR en brouillon jusqu'à un run disposant de runners et de résultats inspectables. Aucun merge ni déploiement.
+
+## Relève du 20 décembre 2026 — PR #2
+- Borner /health/ready à cinq secondes et conserver la disponibilité du serveur si une connexion PostgreSQL inactive échoue. En boucle locale, PostgreSQL 17.12 et pg 8.16.3 rendent 200 sur SELECT 1 en lecture seule. Un contrôle suspendu simulé rend 503 sans cache à 5 008 ms, avec /health/live à 200 puis rétablissement de readiness. Huit tests ciblés passent, dont le contrat HTTP 405 POST et 404 GET pour le chemin de confidentialité non monté.
+- Prochaine preuve : contrôler la CI du commit poussé. La PR reste en brouillon jusqu’à une CI inspectable et à une cible de production dédiée au socle privé, distincte du produit public Lovable.
+— Codex / TAKATAK

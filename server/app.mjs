@@ -23,15 +23,39 @@ function sendJson(res,status,body,release){
   res.end(JSON.stringify(body));
 }
 
-export function createSeditionServer({release=releaseFromEnv(),databaseUrl=process.env.DATABASE_URL,checkDatabase}={}){
+export function createSeditionServer({
+  release=releaseFromEnv(),databaseUrl=process.env.DATABASE_URL,checkDatabase,readinessTimeoutMs=5000,
+}={}){
   let poolPromise;
+  let readinessCheck;
   const databaseCheck=checkDatabase||(async()=>{
     if(!databaseUrl)return false;
-    poolPromise??=import('pg').then(({Pool})=>new Pool({connectionString:databaseUrl,max:2,connectionTimeoutMillis:5000}));
+    poolPromise??=import('pg').then(({Pool})=>{
+      const pool=new Pool({
+        connectionString:databaseUrl,max:2,
+        connectionTimeoutMillis:readinessTimeoutMs,query_timeout:readinessTimeoutMs,
+      });
+      // pg removes a failed idle client so the next check can acquire another one.
+      pool.on('error',()=>{});
+      return pool;
+    });
     const pool=await poolPromise;
     await pool.query('SELECT 1');
     return true;
   });
+
+  function checkReadiness(){
+    if(readinessCheck)return readinessCheck;
+    let timer;
+    const deadline=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('readiness_timeout')),readinessTimeoutMs);
+    });
+    readinessCheck=Promise.race([Promise.resolve().then(databaseCheck),deadline]).finally(()=>{
+      clearTimeout(timer);
+      readinessCheck=undefined;
+    });
+    return readinessCheck;
+  }
 
   return createHttpServer(async(req,res)=>{
     const method=req.method||'GET';
@@ -43,7 +67,7 @@ export function createSeditionServer({release=releaseFromEnv(),databaseUrl=proce
     if(pathname==='/health/version')return sendJson(res,200,{release:release||null},release);
     if(pathname==='/health/ready'){
       try{
-        const ready=await databaseCheck();
+        const ready=(await checkReadiness())===true;
         return sendJson(res,ready?200:503,{status:ready?'ready':'not_ready',database:ready?'ok':databaseUrl?'unavailable':'not_configured'},release);
       }catch{
         return sendJson(res,503,{status:'not_ready',database:'unavailable'},release);
