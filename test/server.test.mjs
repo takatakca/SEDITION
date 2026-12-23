@@ -140,6 +140,11 @@ test('readiness times out a paused database check and can recover on the next re
   assert.equal(timedOut.headers.get('x-sedition-release'),'safe-sha');
   assert.deepEqual(await timedOut.json(),{status:'not_ready',database:'unavailable'});
 
+  const stillPending=await fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
+  assert.equal(stillPending.status,503);
+  assert.deepEqual(await stillPending.json(),{status:'not_ready',database:'unavailable'});
+  assert.equal(checks,1,'timeout must not release the pending database check');
+
   finishFirstCheck(true);
   const recovered=await fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
   assert.equal(recovered.status,200);
