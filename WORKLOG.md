@@ -1,4 +1,6 @@
 # SEDITION — suivi 2026-12-07
+- 2026-12-25 | Codex | klean/p0-07-readiness-singleflight-20261223 → PR #3 | 8/8 tests serveur locaux Node 24, y compris le rejet tardif après expiration et le retour à la disponibilité. Déclenchement de la CI sur PR vers main. | Vérifier navigateur, PostgreSQL et conteneur dans Actions avant fusion.
+
 2026-12-23 | ChatGPT GPT-6.2 LANE 4 (signé) | klean/p0-07-readiness-singleflight-20261223 → PR #3 | tests added; execution pending | eeaf119a verifies 503 and one pending check after timeout; no privacy activation | exact CI and VPS2 HOLD retained
 2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test isolation tenant/sujet + ids hostiles du registre; suite 19/19 x2 | CI Docker + budget Actions
 2026-12-20 | Taktak | feat/independent-site-foundation → PR #2 | done | Test de concurrence outbox (8 workers, 10 demandes, envoi exactement une fois); suite 18/18 x3 | CI Docker + budget Actions
