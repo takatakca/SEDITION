@@ -6,6 +6,12 @@ on:
       - 'WORKLOG.md'
       - 'README.md'
       - 'docs/**'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - 'WORKLOG.md'
+      - 'README.md'
+      - 'docs/**'
   workflow_dispatch:
 permissions:
   contents: read

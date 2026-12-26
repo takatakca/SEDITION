@@ -140,6 +140,11 @@ test('readiness times out a paused database check and can recover on the next re
   assert.equal(timedOut.headers.get('x-sedition-release'),'safe-sha');
   assert.deepEqual(await timedOut.json(),{status:'not_ready',database:'unavailable'});
 
+  const stillPending=await fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
+  assert.equal(stillPending.status,503);
+  assert.deepEqual(await stillPending.json(),{status:'not_ready',database:'unavailable'});
+  assert.equal(checks,1,'timeout must not release the pending database check');
+
   finishFirstCheck(true);
   const recovered=await fetch(`${base}/health/ready`,{signal:AbortSignal.timeout(1000)});
   assert.equal(recovered.status,200);
@@ -196,4 +201,30 @@ test('readiness requires explicit confirmation from the database probe',async t=
   }
   result=true;
   assert.equal((await fetch(`${base}/health/ready`)).status,200);
+});
+
+test('late database rejection releases the readiness lock without leaking errors', {timeout:3000}, async t=>{
+  let failCheck;
+  const pending=new Promise((_,reject)=>{failCheck=reject;});
+  let calls=0;
+  const server=createSeditionServer({
+    databaseUrl:'postgresql://configured',
+    checkDatabase:()=>++calls===1?pending:true,
+    readinessTimeoutMs:50,
+  });
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base=await listen(server);
+  const probe=()=>fetch(base+'/health/ready',{signal:AbortSignal.timeout(1000)});
+  const first=await probe();
+  assert.equal(first.status,503);
+  const retry=await probe();
+  assert.equal(retry.status,503);
+  assert.deepEqual(await retry.json(),{status:'not_ready',database:'unavailable'});
+  assert.equal(calls,1);
+  failCheck(new Error('fixture-only database failure'));
+  await new Promise(resolve=>setImmediate(resolve));
+  const next=await probe();
+  assert.equal(next.status,200);
+  assert.deepEqual(await next.json(),{status:'ready',database:'ok'});
+  assert.equal(calls,2);
 });

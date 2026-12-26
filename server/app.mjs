@@ -50,10 +50,12 @@ export function createSeditionServer({
     const deadline=new Promise((_,reject)=>{
       timer=setTimeout(()=>reject(new Error('readiness_timeout')),readinessTimeoutMs);
     });
-    readinessCheck=Promise.race([Promise.resolve().then(databaseCheck),deadline]).finally(()=>{
-      clearTimeout(timer);
-      readinessCheck=undefined;
-    });
+    const pending=Promise.resolve().then(databaseCheck);
+    readinessCheck=Promise.race([pending,deadline]).finally(()=>clearTimeout(timer));
+    // Keep the single-flight lock until the underlying operation settles,
+    // even when the HTTP readiness deadline has already expired.
+    const release=()=>{readinessCheck=undefined;};
+    pending.then(release,release);
     return readinessCheck;
   }
 
